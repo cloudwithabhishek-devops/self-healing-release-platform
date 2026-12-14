@@ -2,15 +2,18 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
+
   <groupId>com.shrp</groupId>
   <artifactId>shrp-app</artifactId>
   <version>1.0.0</version>
   <packaging>war</packaging>
+
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <app.healthy>true</app.healthy>
   </properties>
+
   <dependencies>
     <dependency>
       <groupId>jakarta.servlet</groupId>
@@ -19,17 +22,34 @@
       <scope>provided</scope>
     </dependency>
   </dependencies>
+
   <build>
     <finalName>ROOT</finalName>
+
     <resources>
-      <resource><directory>src/main/resources</directory><filtering>true</filtering></resource>
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>true</filtering>
+      </resource>
     </resources>
+
     <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <release>17</release>
+        </configuration>
+      </plugin>
+
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-war-plugin</artifactId>
         <version>3.4.0</version>
-        <configuration><failOnMissingWebXml>false</failOnMissingWebXml></configuration>
+        <configuration>
+          <failOnMissingWebXml>false</failOnMissingWebXml>
+        </configuration>
       </plugin>
     </plugins>
   </build>

@@ -15,7 +15,7 @@ pipeline {
     stage('Build') {
       steps {
         dir('app') {
-          sh 'mvn -B clean package'
+          sh 'mvn -B -ntp clean package'
         }
       }
     }
