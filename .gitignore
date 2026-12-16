@@ -2,3 +2,4 @@ target/
 *.war
 .DS_Store
 .idea/
+deploy/.state
