@@ -10,6 +10,7 @@ PARAM="/shrp/release"
 STATE_FILE="${STATE_FILE:-deploy/.state}"
 BAKE_SECONDS="${BAKE_SECONDS:-120}"
 HEALTH_TIMEOUT="${HEALTH_TIMEOUT:-600}"
+ALARMS="${ALARMS:-shrp-alb-5xx shrp-target-5xx}"
 
 log() { echo "[$(date +%H:%M:%S)] $*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
@@ -21,6 +22,10 @@ listener_tg() { aws elbv2 describe-listeners --listener-arns "$(listener_arn "$1
 tg_arn() { aws elbv2 describe-target-groups --names "shrp-tg-$1" --region "$REGION" --query 'TargetGroups[0].TargetGroupArn' --output text; }
 healthy_count() { aws elbv2 describe-target-health --target-group-arn "$(tg_arn "$1")" --region "$REGION" --query "length(TargetHealthDescriptions[?TargetHealth.State=='healthy'])" --output text; }
 desired() { aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names "shrp-asg-$1" --region "$REGION" --query 'AutoScalingGroups[0].DesiredCapacity' --output text; }
+alarms_firing() {
+  aws cloudwatch describe-alarms --alarm-names $ALARMS --state-value ALARM --region "$REGION" \
+    --query 'MetricAlarms[].AlarmName' --output text
+}
 
 point() { # point <port> <color>
   aws elbv2 modify-listener --listener-arn "$(listener_arn "$1")" --region "$REGION" \
@@ -88,16 +93,18 @@ cutover() {
 
 verify() {
   load_state
-  local dns end
+  local dns end firing
   dns=$(alb_dns)
   end=$(( $(date +%s) + BAKE_SECONDS ))
-  log "Baking for ${BAKE_SECONDS}s"
+  log "Baking for ${BAKE_SECONDS}s (watching alarms: $ALARMS)"
   while [ "$(date +%s)" -lt "$end" ]; do
     curl -sf --max-time 5 "http://$dns/health" >/dev/null || die "/health failed on :80 during bake"
     [ "$(healthy_count "$IDLE")" -ge 1 ] || die "No healthy targets in shrp-tg-$IDLE during bake"
+    firing=$(alarms_firing)
+    [ -z "$firing" ] || die "CloudWatch alarm firing during bake: $firing"
     sleep 10
   done
-  log "Bake passed"
+  log "Bake passed (no alarms firing)"
 }
 
 rollback() {
