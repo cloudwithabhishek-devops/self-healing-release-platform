@@ -5,13 +5,13 @@
 
   <groupId>com.shrp</groupId>
   <artifactId>shrp-app</artifactId>
-  <version>1.0.2</version>
+  <version>1.0.3</version>
   <packaging>war</packaging>
 
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <app.healthy>false</app.healthy>
+    <app.healthy>true</app.healthy>
   </properties>
 
   <dependencies>
